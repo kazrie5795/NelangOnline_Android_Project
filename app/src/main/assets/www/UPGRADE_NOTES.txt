@@ -116,3 +116,14 @@ PASS 14 — PET EVOLUTION VISUALS
 - Active pet visual automatically rebuilds when its evolution stage changes after earning pet EXP. Pet collection card shows level, stage and EXP.
 - These are procedural accessory/effect upgrades, not four separately modeled full-body pet forms. Existing pet GLB models are retained.
 - Validation: JavaScript module syntax check passed and ZIP integrity checked. No browser/device runtime QA; APK unchanged; current saves remain client-side.
+
+
+ANDROID WEBVIEW FIX — 2026-12-25
+================================
+- Replaced file:///android_asset loading with AndroidX WebViewAssetLoader.
+- Game now opens at https://appassets.androidplatform.net/assets/www/index.html.
+- Local HTML, JavaScript modules and relative .glb model files are served under one origin.
+- Disabled broad file/content access in WebView; local assets are served through AssetLoader.
+- Added AndroidX WebKit dependency and WebView console logging for diagnostics.
+- APK must be rebuilt from this source. This ZIP is source code, not an APK.
+- Device runtime validation is still required after rebuilding.
