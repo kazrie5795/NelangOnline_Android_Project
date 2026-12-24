@@ -1,0 +1,26 @@
+NELANG ONLINE v0.15 — BINA APK DENGAN TELEFON ANDROID SAHAJA
+
+PENTING:
+- ZIP ini ialah projek sumber Android, bukan APK.
+- GitHub Actions akan bina APK debug secara online.
+- Perlu akaun GitHub dan sambungan internet.
+- APK debug untuk ujian; bukan keluaran Play Store.
+- APK debug mungkin tidak boleh memasang kemas kini di atas APK lama kerana tandatangan berbeza. Simpan data/uninstall hanya jika perlu.
+
+LANGKAH:
+1. Extract ZIP ini menggunakan ZArchiver atau pengurus fail telefon.
+2. Buka https://github.com dan log masuk / daftar.
+3. Tekan + > New repository. Nama: nelang-online-android. Pilih Public atau Private, kemudian Create repository.
+4. Upload SEMUA KANDUNGAN di dalam folder NelangOnline_Android_Project ke root repository (bukan folder induk). Pastikan folder .github/workflows/build-apk.yml turut dimasukkan. Jika .github tersembunyi, aktifkan paparan hidden files atau gunakan pilihan upload folder yang mengekalkan folder tersembunyi.
+5. Selepas fail selesai dimuat naik, buka tab Actions dalam repository.
+6. Pilih “Build NELANG ONLINE APK” > Run workflow > Run workflow.
+7. Tunggu workflow selesai dengan tanda hijau. Buka run tersebut, turun ke bahagian Artifacts dan tekan NELANG_ONLINE_v0.15_debug_APK.
+8. Extract artifact ZIP. Di dalamnya ada app-debug.apk. Tekan fail APK itu untuk install. Benarkan “Install unknown apps” jika Android meminta.
+
+Jika build gagal:
+- Buka run Actions yang merah.
+- Salin mesej ralat merah terakhir dan hantar di sini untuk aku baiki.
+
+Status:
+- Workflow disertakan tetapi belum pernah dijalankan.
+- APK belum dihasilkan atau diuji pada telefon.

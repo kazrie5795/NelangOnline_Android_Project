@@ -1,0 +1,118 @@
+NELANG ONLINE — UPGRADE PASS 02
+================================
+- Preserved original project files, 3D assets, APK, Firebase configuration and Owner page.
+- Added a premium dark-fantasy presentation pass to the login/home page.
+- Added in-game HERO SYSTEM panel with Rune Tree, Passive Collection, Fairy/Spirit progression and Battle Mode stance selection.
+- Progression panel state is saved locally in the browser (localStorage).
+- Added mobile-responsive layout for the progression panel.
+IMPORTANT:
+This is a functional front-end prototype layer. Rune/passive/companion/stance unlocks are not yet connected to authoritative combat stats, multiplayer backend, economy or server persistence. Existing APK was preserved and not rebuilt.
+
+
+UPGRADE PASS 03 — AETHERFALL KINGDOM WORLD PREVIEW
+===================================================
+- Added a first visual landmark layer for AETHERFALL KINGDOM to the existing Three.js game scene.
+- Distant mountain ring and snow peaks.
+- Valley river, ancient crossing bridge, royal castle keep with four towers and a glowing beacon.
+- Valley tree silhouettes and a stone road leading toward the castle.
+- Decorative landmark layer only: it does not yet create a true streamed open world, terrain navigation, quests, NPC schedules, multiplayer world server, or Unreal Engine level.
+- Existing player/combat systems, Firebase config, owner tools, models and APK are preserved.
+- JavaScript module syntax checked successfully with Node.js.
+- Existing APK is preserved unchanged; it must be rebuilt separately to include this update.
+
+
+UPGRADE PASS 04 — WEBGL PLAYABLE CAMERA EXPERIMENT
+==================================================
+- Continued development using the existing Three.js/WebGL browser game; Unreal Engine is not required for this path.
+- Added an in-game camera switch button: THIRD-PERSON and CABAL-style elevated tactical view.
+- Camera choice persists in browser localStorage.
+- Existing drag-to-rotate and pinch/wheel zoom behavior is retained.
+- Camera modes are framing presets over the existing character-follow camera; this is not yet a full independent isometric navigation/camera rig.
+- Module JavaScript passed `node --check`.
+- Browser/device runtime QA is still required. APK remains unchanged and must be rebuilt to include this web update.
+
+
+UPGRADE PASS 06 — TEN CHARACTER SLOTS
+=====================================
+- Expanded the character-save slot capacity from 9 to 10, matching the 10 playable hero classes (including Badang).
+- Character selection grid is generated from the saved character array, so the additional slot appears as a new character slot.
+- Each character continues to save its own class, level, bag, equipment, currencies, skills and progression under its own character record.
+- Added bounds protection for the active character index and retained existing saved character records during the 9-to-10 slot expansion.
+- Existing gameplay code and assets are preserved.
+- JavaScript module syntax passed Node.js --check.
+- Runtime browser/device QA not performed; existing APK is unchanged and must be rebuilt separately.
+
+
+UPGRADE PASS 07 — HERO-SPECIFIC BATTLE MODE 4
+=============================================
+- Added unique BM4 identity, description, signature skill name, and aura color for all 10 class IDs: pendekar, kembar, jaguh, bayang, sihir, penembak, pemanggil, pengawal, nekro, badang.
+- BM4 panel details, activation banner, and transformation ring use the selected hero's BM4 profile.
+- Existing unlock requirements, duration, attack bonus, damage reduction, speed bonus, and shared BM4 combat skill behavior remain unchanged for balance.
+- JavaScript module syntax passed Node.js --check.
+- Runtime browser/device QA not performed; APK unchanged and must be rebuilt separately.
+
+
+UPGRADE PASS 08 — CLASS-SPECIFIC ARMOR & EQUIPMENT
+=================================================
+- Added class identity to newly generated weapons and armor pieces (armor, helmet, boots).
+- Added distinct equipment set naming for all 10 classes: Pendekar, Pendekar Kembar, Jaguh Arena, Bayang, Ahli Sihir, Penembak, Pemanggil Roh, Pengawal Cahaya, Necromancer, and Badang.
+- Armor pieces use four existing rarity/tier names; existing item stats and upgrade rules are unchanged.
+- Class-specific gear is visibly marked as incompatible in the inventory and cannot be manually or automatically equipped by another class.
+- Existing saved items without a class marker remain compatible and retain their generic names.
+- JavaScript module syntax passed Node.js --check.
+- Runtime browser/device QA not performed; APK unchanged and must be rebuilt separately.
+
+
+UPGRADE PASS 09 — HERO EQUIPMENT VISUAL SYNC
+===========================================
+- Equipped weapon visuals now refresh immediately when gear is equipped or auto-equipped.
+- Weapon visual cache now accounts for rarity, enhancement level and item tier, preventing stale appearance after upgrades.
+- Class armor glow intensity now reflects the best equipped armor/helmet/boots rarity, tier and enhancement.
+- Equipment details show the rarity and enhancement appearance tier.
+- Uses the existing class-specific 3D armor and procedural weapon systems; does not claim new bespoke 3D armor meshes were created.
+- JavaScript module syntax passed Node.js --check.
+- Runtime browser/device QA not performed; APK unchanged and must be rebuilt separately.
+
+
+UPGRADE PASS 10 — PET COLLECTION EXPANSION
+==========================================
+- Added four original pet variants to the existing Pet Keeper / collection: Serigala Embun Astral, Rubah Void, Elang Ribut and Naga Amethyst.
+- Variants reuse the project's existing dragon, wolf, fox and eagle GLB models, with separate material palettes, glow, size, flight/follow profile and collection stats.
+- Existing pet following, companion visuals, collection ownership, equip/put-away, and stat recalculation remain in use.
+- No new third-party 3D files were downloaded. A live Google/web search was not available in this execution, so no external asset source or license is claimed. Do not import random Google Images/Sketchfab models without checking the actual model license and redistribution rights.
+- Node.js syntax check passed. Runtime/browser/device QA not performed. APK unchanged; rebuild separately.
+- Pet leveling/evolution and dedicated new animation rigs are not implemented in this pass.
+
+
+PASS 11 — PET & GHOST PET SHOP (2026-12-24)
+- Catalogue expanded to 30 pets total: 17 standard/fantasy pets and 13 Ghost Pet variants.
+- Added shop purchase flow, duplicate purchase guard, ownership count, equip/summon, and ghost-themed appearance using existing pet GLB families.
+- Added per-character petProgress save data, pet EXP from defeated monsters (12; boss 35), level cap 50, and evolution labels at Lv 1/20/35/50.
+- Added manual pet upgrade using gold + whetstones, stat scaling by pet level, and refreshed active pet visual after upgrade.
+- Existing model families are reused (fox/dragon/eagle/wolf); no new third-party 3D meshes were downloaded and no Google source/license verification was performed.
+- Ghost pets are visual variants using transparency/aura on existing models, not unique ghost meshes.
+- Local client save only; no server-authoritative pet ownership/progression. Browser/device QA not performed. APK preserved unchanged.
+
+
+PASS 12 — CABAL-STYLE PET TRAINING
+- Added three Pet Training tabs: Normal (Lv 1+), Covenant (Lv 11+), Trust (Lv 21+), each with 10 slots.
+- Added 20 selectable training attributes including HP/MP, Attack, Magic Attack, Defense, Critical, Absorb, Regen, Evasion, Skill AMP and resist attributes.
+- Training has 100% success rate; slot number determines Force Core (High) quantity and Alz cost (1,000,000 Alz x slot number).
+- Added Force Core (High) and Untrain Kit purchases in Pet Keeper shop. Untrain Kit is mandatory to reset one occupied slot; pet level, EXP and evolution are preserved.
+- Training data and material counts are saved per character/pet. Active pet training bonuses are applied to character stats.
+- Limitations: current local/client save architecture; no server-authoritative economy, no browser/device QA, APK unchanged. Pet model catalogue still uses existing GLB model families.
+
+
+PASS 13 — PET TRAINING COMBAT INTEGRATION
+- Connected active pet training attributes to combat stats: HP, MP, Attack, Magic Attack, Defense, Attack/Defense Level, Critical Rate/Damage, Damage/Skill AMP, Evasion, HP/MP Absorb, HP/MP Regen, Resist Critical/Knockback/Stun and ALZ Drop bonus.
+- Damage/Skill AMP bonuses affect hitFoe damage calculation; HP/MP absorb and regeneration are applied in combat; evasion and resist bonuses feed the incoming-damage calculation; ALZ Drop bonus affects ALZ earned from defeated foes.
+- Training remains per-pet and is applied only while that pet is active. Untrain Kit behavior remains mandatory for resetting an occupied training slot.
+- Limitations: bonus magnitudes are balanced as prototype values, not final MMO balance; current client-side save/economy only; no browser/device QA; APK unchanged.
+
+
+PASS 14 — PET EVOLUTION VISUALS
+- Added 4 visual evolution stages driven by existing pet level progression: Asas (Lv 1-19), Dibangkitkan (Lv 20-34), Agung (Lv 35-49), Astral (Lv 50).
+- Evolution stages add procedural 3D crystal ornaments, animated aura ring, and Astral crown/orbit effects to the active pet model. The base pet GLB identity remains intact.
+- Active pet visual automatically rebuilds when its evolution stage changes after earning pet EXP. Pet collection card shows level, stage and EXP.
+- These are procedural accessory/effect upgrades, not four separately modeled full-body pet forms. Existing pet GLB models are retained.
+- Validation: JavaScript module syntax check passed and ZIP integrity checked. No browser/device runtime QA; APK unchanged; current saves remain client-side.

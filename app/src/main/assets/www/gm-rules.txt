@@ -1,0 +1,55 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner() {
+      return request.auth != null && request.auth.uid == '__OWNER_UID__';
+    }
+    function isMe(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    // Hanya owner boleh baca: laman guna ini untuk tahu siapa owner
+    match /owner/{doc} {
+      allow read: if isOwner();
+    }
+
+    // Barang yang owner simpan
+    match /items/{id} {
+      allow read, write: if isOwner();
+    }
+
+    // Senarai pemain
+    match /players/{uid} {
+      allow read: if isOwner() || isMe(uid);
+      allow create, update: if isMe(uid)
+        && request.resource.data.keys().hasOnly(['name', 'email', 'seen'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 40
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.seen == request.time;
+    }
+
+    // Ringkasan barang pemain
+    match /inv/{uid} {
+      allow read: if isOwner() || isMe(uid);
+      allow create, update: if isMe(uid)
+        && request.resource.data.keys().hasOnly(['chars', 'at'])
+        && request.resource.data.chars is string
+        && request.resource.data.chars.size() <= 260000
+        && request.resource.data.at == request.time;
+    }
+
+    // Hadiah: hanya owner boleh cipta. Pemain cuma boleh tanda "dah terima", sekali sahaja.
+    match /grants/{id} {
+      allow read: if isOwner() || isMe(resource.data.to);
+      allow create, delete: if isOwner();
+      allow update: if isMe(resource.data.to)
+        && resource.data.status == 'new'
+        && request.resource.data.status == 'done'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'by', 'doneAt'])
+        && request.resource.data.by is string
+        && request.resource.data.by.size() <= 40
+        && request.resource.data.doneAt == request.time;
+    }
+  }
+}

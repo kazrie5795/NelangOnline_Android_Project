@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ms"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><title>Panel Owner · Nelang Online</title><link rel="icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#120e1c;color:#eee;font:700 14px Nunito,system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;gap:6px;align-items:center;padding:8px 12px;background:#1b1430;border-bottom:1px solid #d4af5a88}
+header b{color:#f0d282;font-size:17px;margin-right:auto;white-space:nowrap}
+main{max-width:900px;margin:auto;padding:12px}
+button,input,select,textarea{font:inherit;color:#fff;background:#1e1830;border:1px solid #d4af5a66;border-radius:9px;padding:9px 11px;min-height:40px}
+button{cursor:pointer}button.on{background:#d4af5a;color:#1a1020}
+.gold{background:linear-gradient(#ffe08a,#c9962e);color:#1a1020;border:0;font-weight:900;width:100%;font-size:16px;margin-top:10px}
+.red{color:#ffb3b3;border-color:#ff6a5a88}
+.box{border:1px solid #d4af5a55;border-radius:12px;padding:12px;margin-bottom:12px;background:#181226}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label{display:block;font-size:12px;color:#cbbfe0}label>input,label>select{display:block;width:100%;margin-top:4px;font-size:15px}
+h3{margin:0 0 8px;color:#f0d282;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.r0{color:#d8d2c4}.r1{color:#6ab4ff}.r2{color:#c890ff}.r3{color:#ffc94a}
+.chips button.sel{outline:2px solid #ffe08a}
+.row{display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #ffffff14}.row>div{flex:1;min-width:0;overflow-wrap:anywhere}
+small{opacity:.75}[hidden]{display:none!important}
+#msg{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:9;background:#2d1a55;border:1px solid #d4af5a;border-radius:12px;padding:10px 16px;max-width:92%}
+textarea{width:100%;height:220px;font:12px monospace}
+</style></head><body>
+<header><b>👑 Panel Owner</b><button data-tab="make" class="on">Cipta</button><button data-tab="up">Upgrade</button><button data-tab="log">Rekod</button><button id="x">✕</button></header>
+<main>
+<div id="gate" class="box">Sedang semak akaun...</div>
+<div id="panel" hidden>
+ <div class="box" id="who"><h3>Untuk siapa?</h3><div class="g"><label>Cari pemain<input id="q" placeholder="Nama atau email"></label><label>Pemain<select id="to"></select></label></div></div>
+ <section id="make">
+  <div class="box" id="savedBox" hidden><h3>Barang simpanan aku</h3><div class="chips" id="saved"></div></div>
+  <div class="box"><h3>Cipta barang</h3><div class="g" id="form"></div><p id="pv"></p>
+   <button class="gold" id="send">Bagi barang</button><button id="keep" style="width:100%;margin-top:8px">Simpan barang ni untuk guna lagi</button></div>
+ </section>
+ <section id="up" hidden>
+  <div class="box"><h3>Pilih watak</h3><select id="ch" style="width:100%"></select><p><small id="invAt"></small></p><h3>Sedang dipakai</h3><div class="chips" id="eq"></div><button id="maxAll" style="margin:10px 0">⚡ Semua yang dipakai jadi +20</button><h3>Dalam beg</h3><div class="chips" id="bag"></div></div>
+  <div class="box" id="edit" hidden><h3 id="eName"></h3><div class="g" id="eform"></div><p id="epv"></p><button class="gold" id="eGo">Upgrade barang ni</button></div>
+ </section>
+ <section id="log" hidden><div class="box"><h3>50 hadiah terakhir</h3><div id="logs"></div></div></section>
+</div>
+</main><div id="msg" hidden></div>
+<script src="config.js"></script><script src="catalog.js"></script>
+<script type="module">
+const V='13.5.1',$=i=>document.getElementById(i),C=window.NELANG_CAT,U=`https://www.gstatic.com/firebasejs/${V}/`;
+const [{initializeApp},A,F]=await Promise.all([import(U+'firebase-app.js'),import(U+'firebase-auth.js'),import(U+'firebase-firestore.js')]).catch(()=>{$('gate').textContent='Internet bermasalah. Cuba buka semula.';return []});
+const app=initializeApp(window.NELANG_FIREBASE),auth=A.getAuth(app),db=F.getFirestore(app);
+const RAR=['Biasa','Jarang','Epik','Legenda'],TYPES={weapon:'Senjata',armor:'Baju',helmet:'Topi',boots:'Kasut',ring:'Cincin',cur:'Duit & bahan',wings:'Sayap',pets:'Pet',mounts:'Kenderaan',cos:'Kostum',arts:'Artifak'};
+const CUR={gold:'Syiling',stone:'Batu Asah',core:'Premium Core',php:'Ubat HP',pmp:'Ubat MP',mbox:'Kotak Misteri',shard:'Serpihan Purba'},GEAR=['weapon','armor','helmet','boots','ring'];
+let me,players=[],inv=[],unInv,unLog,pick=null,armed=0;
+const el=(t,txt,cls)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e};
+const say=t=>{$('msg').textContent=t;$('msg').hidden=false;clearTimeout(say.t);say.t=setTimeout(()=>$('msg').hidden=true,5000)};
+const err=e=>say(e?.code==='permission-denied'?'Tak dibenarkan. Hanya owner boleh.':'Gagal: '+(e?.code||e));
+const inFrame=parent!==window;$('x').hidden=!inFrame;$('x').onclick=()=>parent.__gmClose?.();
+const gm=()=>{try{return parent.__gmGame?.()}catch(e){return null}};
+
+/* ---------- semak owner ---------- */
+A.onAuthStateChanged(auth,async u=>{me=u;
+  if(!u){$('gate').textContent='Log masuk dulu di laman utama, lepas tu buka halaman ni semula. ';const a=el('a','Pergi log masuk');a.href='./';a.style.color='#8fe0ff';$('gate').append(a);return}
+  try{await F.getDoc(F.doc(db,'owner','check'))}catch(e){if(new URLSearchParams(location.search).has('setup'))return setup(u);$('gate').textContent=e.code==='permission-denied'?'Akaun ni bukan owner.':'Tak dapat sambung ke Firestore. Cuba lagi.';return}
+  $('gate').hidden=true;$('panel').hidden=false;init()});
+async function setup(u){const t=(await(await fetch('gm-rules.txt')).text()).replace('__OWNER_UID__',u.uid),g=$('gate');g.textContent='';
+  g.append(el('h3','Setup owner'),el('p','Akaun yang akan jadi owner: '+u.email),el('p','Tekan Salin, tampal dalam Firebase > Firestore > Rules (buang yang lama), tekan Publish, lepas tu buka halaman ni semula.'));
+  const ta=el('textarea',t);ta.readOnly=true;const b=el('button','📋 Salin rules','gold');b.onclick=async()=>{try{await navigator.clipboard.writeText(t)}catch(e){ta.select();document.execCommand('copy')}b.textContent='✓ Dah disalin'};g.append(b,el('p',''),ta)}
+
+/* ---------- borang ---------- */
+const opt=(s,L)=>{s.replaceChildren(...L.map(([v,t])=>{const o=el('option',t);o.value=v;return o}))};
+function field(box,k,lab,kind,a){const l=el('label',lab),i=el(kind==='sel'?'select':'input');i.dataset.k=k;if(kind==='sel')opt(i,a);else if(kind==='num'){i.type='number';i.inputMode='numeric';i.min=a[0];i.max=a[1];i.value=a[2]}else{i.maxLength=28;i.placeholder=a||''}l.append(i);box.append(l);return i}
+const val=(box,k)=>box.querySelector(`[data-k="${k}"]`)?.value;
+const num=(box,k,a,b)=>Math.max(a,Math.min(b,Math.round(+val(box,k))||0));
+function gearFields(b,v={}){field(b,'r','Rariti','sel',RAR.map((x,i)=>[i,x])).value=v.r??3;field(b,'p','Tahap + (0-20)','num',[0,20,v.p??0]);field(b,'si','Kuasa kawasan (1-20)','num',[1,20,(v.si??0)+1]);
+  field(b,'nm','Nama sendiri (boleh kosong)','txt','Contoh: Pedang MEL').value=v.nm||'';field(b,'x','Kuasa tambahan % (0-500)','num',[0,500,v.x??0])}
+const gearVal=b=>({r:num(b,'r',0,3),p:num(b,'p',0,20),si:num(b,'si',1,20)-1,nm:(val(b,'nm')||'').trim(),x:num(b,'x',0,500)});
+function form(v={kind:'item',t:'weapon'}){const b=$('form');b.replaceChildren();const T=v.kind==='item'?v.t:v.kind==='cur'?'cur':v.cat;
+  const s=field(b,'T','Jenis','sel',Object.entries(TYPES));s.value=T;s.onchange=()=>form(GEAR.includes(s.value)?{kind:'item',t:s.value}:s.value==='cur'?{kind:'cur'}:{kind:'unlock',cat:s.value});
+  if(v.kind==='item'){if(T==='weapon')field(b,'c','Kelas','sel',[['','Ikut kelas pemain'],...C.cls.map(c=>[c.id,c.n])]).value=v.c||'';gearFields(b,v);field(b,'n','Bilangan (1-10)','num',[1,10,v.n||1])}
+  else if(v.kind==='cur')for(const k in CUR)field(b,k,CUR[k],'num',[0,1e7,v.cur?.[k]||0]);
+  else field(b,'id','Pilih','sel',C[T].map(x=>[x.id,x.n])).value=v.id||C[T][0].id;
+  preview()}
+function read(){const b=$('form'),T=val(b,'T');if(GEAR.includes(T))return {kind:'item',t:T,c:val(b,'c')||'',n:num(b,'n',1,10),...gearVal(b)};
+  if(T==='cur'){const cur={};for(const k in CUR){const n=num(b,k,0,1e7);if(n)cur[k]=n}return {kind:'cur',cur}}return {kind:'unlock',cat:T,id:val(b,'id')}}
+function label(g){if(g.kind==='cur')return Object.entries(g.cur).map(([k,n])=>n+' '+CUR[k]).join(', ')||'(kosong)';if(g.kind==='unlock')return TYPES[g.cat]+': '+(C[g.cat].find(x=>x.id===g.id)?.n||g.id);
+  const base=g.nm||(g.t==='weapon'?(C.cls.find(c=>c.id===g.c)?.wpn[g.r]||'Senjata'):C.item[g.t][g.r]);return (g.kind==='upgrade'?'Upgrade: ':'')+base+' +'+g.p+' ('+RAR[g.r]+')'+(g.n>1?' x'+g.n:'')}
+function preview(){const g=read(),d=g.kind==='item'&&gm()?.desc(g);$('pv').textContent=label(g)+(d?' · '+d:'')}
+$('form').addEventListener('input',preview);
+
+/* ---------- hantar ---------- */
+async function grant(uids,gs){const all=uids.flatMap(to=>gs.map(g=>({...g,to,toName:players.find(p=>p.uid===to)?.name||'',label:label(g),status:'new',at:F.serverTimestamp()})));
+  for(let i=0;i<all.length;i+=400){const b=F.writeBatch(db);all.slice(i,i+400).forEach(x=>b.set(F.doc(F.collection(db,'grants')),x));await b.commit()}return all.length}
+$('send').onclick=async()=>{const g=read(),to=$('to').value,B=$('send');if(!to)return say('Pilih pemain dulu.');if(g.kind==='cur'&&!Object.keys(g.cur).length)return say('Isi jumlah dulu.');
+  if(to==='*'&&Date.now()-armed>5000){armed=Date.now();B.textContent=`Betul nak bagi SEMUA ${players.length} pemain? Tekan lagi`;setTimeout(()=>B.textContent='Bagi barang',5000);return}
+  armed=0;B.disabled=true;try{const n=await grant(to==='*'?players.map(p=>p.uid):[to],[g]);say('✓ Dihantar: '+label(g)+(n>1?' kepada '+n+' pemain':''))}catch(e){err(e)}B.disabled=false;B.textContent='Bagi barang'};
+$('keep').onclick=async()=>{try{await F.addDoc(F.collection(db,'items'),{j:JSON.stringify(read()),at:F.serverTimestamp()});say('✓ Disimpan')}catch(e){err(e)}};
+
+/* ---------- pemain ---------- */
+function listPlayers(){const q=$('q').value.trim().toLowerCase(),old=$('to').value,L=players.filter(p=>p.uid!==me.uid&&(!q||(p.name+' '+p.email).toLowerCase().includes(q)));
+  opt($('to'),[...(q?[]:[[me.uid,'👑 Aku sendiri'],['*','🌍 Semua pemain ('+players.length+')']]),...L.map(p=>[p.uid,p.name+' · '+p.email])]);
+  if([...$('to').options].some(o=>o.value===old))$('to').value=old;if($('to').value!==old)watchInv()}
+$('q').oninput=listPlayers;$('to').onchange=watchInv;
+function watchInv(){unInv?.();unInv=null;inv=[];pick=null;$('invAt').textContent='';showInv();const u=$('to').value;if(!u||u==='*')return;
+  unInv=F.onSnapshot(F.doc(db,'inv',u),s=>{const d=s.data();try{inv=d?JSON.parse(d.chars):[]}catch(e){inv=[]}if(!Array.isArray(inv))inv=[];$('invAt').textContent=d?.at?'Data barang: '+d.at.toDate().toLocaleString('ms-MY'):'Belum ada data. Pemain kena masuk game sekali dulu.';showInv()},err)}
+const cur=()=>inv.find(c=>String(c.s)===$('ch').value);
+function showInv(){const old=$('ch').value;opt($('ch'),inv.length?inv.map(c=>[c.s,`${c.n} · ${C.cls.find(k=>k.id===c.c)?.n||''} · Lv ${c.l}`]):[['',$('to').value==='*'?'Pilih seorang pemain di atas':'Tiada watak']]);if(inv.some(c=>String(c.s)===old))$('ch').value=old;items()}
+function items(){const c=cur();for(const k of['eq','bag'])$(k).replaceChildren(...(c?.[k]||[]).map(it=>{const b=el('button',it.n,'r'+(+it.r||0)+(pick===it.u?' sel':''));b.onclick=()=>{pick=it.u;items();edit(it);$('edit').scrollIntoView({behavior:'smooth'})};return b}));$('maxAll').hidden=!c?.eq?.length;if(!c||pick==null)$('edit').hidden=true}
+$('ch').onchange=()=>{pick=null;items()};
+let eIt;function edit(it){eIt=it;$('edit').hidden=false;$('eName').textContent=it.n+' · '+it.d;const b=$('eform');b.replaceChildren();gearFields(b,it);epv()}
+const upg=(it,o)=>({kind:'upgrade',slot:cur().s,cn:cur().n,u:it.u,t:it.t,c:it.c||'',r:it.r,p:it.p,si:it.si,nm:it.nm||'',x:it.x||0,...o});
+function epv(){const g=upg(eIt,gearVal($('eform'))),d=gm()?.desc(g);$('epv').textContent='Jadi: '+label(g).replace('Upgrade: ','')+(d?' · '+d:'')}
+$('eform').addEventListener('input',epv);
+$('eGo').onclick=async()=>{try{await grant([$('to').value],[upg(eIt,gearVal($('eform')))]);say('✓ Upgrade dihantar. Jadi terus bila pemain dalam game.')}catch(e){err(e)}};
+$('maxAll').onclick=async()=>{const L=cur().eq.filter(i=>i.p<20);if(!L.length)return say('Semua dah +20.');try{await grant([$('to').value],L.map(i=>upg(i,{p:20})));say('✓ '+L.length+' barang dihantar jadi +20')}catch(e){err(e)}};
+
+/* ---------- rekod & mula ---------- */
+function watchLog(){unLog??=F.onSnapshot(F.query(F.collection(db,'grants'),F.orderBy('at','desc'),F.limit(50)),s=>{$('logs').replaceChildren(...s.docs.map(d=>{const g=d.data(),r=el('div',null,'row'),i=el('div',g.label);i.append(el('br'),el('small',(g.toName||'?')+' · '+(g.at?g.at.toDate().toLocaleString('ms-MY'):'')));r.append(i,el('span',g.status==='done'?'✅ Dah terima':'⏳ Menunggu'));
+    if(g.status==='new'){const b=el('button','Batal','red');b.onclick=()=>F.deleteDoc(d.ref).catch(err);r.append(b)}return r}));if(!s.size)$('logs').textContent='Belum ada.'},err)}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));for(const t of['make','up','log'])$(t).hidden=t!==b.dataset.tab;$('who').hidden=b.dataset.tab==='log';if(b.dataset.tab==='log')watchLog()});
+function init(){form();
+  F.onSnapshot(F.collection(db,'players'),s=>{players=s.docs.map(d=>({uid:d.id,name:String(d.data().name||'Pemain'),email:String(d.data().email||'')})).sort((a,b)=>a.name.localeCompare(b.name));listPlayers();if(!unInv)watchInv()},err);
+  F.onSnapshot(F.query(F.collection(db,'items'),F.orderBy('at','desc')),s=>{$('savedBox').hidden=!s.size;$('saved').replaceChildren(...s.docs.flatMap(d=>{let g;try{g=JSON.parse(d.data().j)}catch(e){return []}const w=el('span'),b=el('button',label(g),'r'+(g.r||0)),x=el('button','✕','red');b.onclick=()=>{form(g);say('Dah pilih. Tekan Bagi barang.')};x.onclick=()=>F.deleteDoc(d.ref).catch(err);x.setAttribute('aria-label','Buang');w.append(b,x);return [w]}))},err)}
+</script></body></html>

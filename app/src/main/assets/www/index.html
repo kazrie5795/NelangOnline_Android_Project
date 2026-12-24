@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Nelang Online</title>
+<meta name="theme-color" content="#120e1c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#120e1c;color:#eee;font-family:Nunito,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+#game{position:fixed;inset:0;width:100%;height:100%;border:0;display:none;background:#000}
+body.playing #game{display:block}
+body.playing #home{display:none}
+#home{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;
+  background:radial-gradient(ellipse at center,#2d1a55 0%,#120e1c 70%)}
+.card{width:min(440px,100%);max-height:100%;overflow:auto;text-align:center;padding:18px 20px;border:2px solid #d4af5a;border-radius:16px;background:rgba(18,14,28,.88);box-shadow:0 0 40px rgba(120,80,220,.35)}
+h1{font-family:Cinzel,serif;font-weight:900;color:#f0d282;margin:0 0 2px;font-size:clamp(26px,6vw,40px);letter-spacing:1px;text-shadow:0 2px 8px #000}
+.sub{opacity:.8;margin:0 0 12px;font-size:14px}
+button{font-family:inherit;font-weight:900;font-size:16px;border:0;border-radius:12px;padding:12px 14px;cursor:pointer;width:100%;margin:5px 0;color:#1a1020}
+.gold{background:linear-gradient(#ffe08a,#c9962e)}
+.blue{background:linear-gradient(#8fe0ff,#3c8fd6)}
+.ghost{background:transparent;color:#f0d282;border:1px solid #d4af5a88}
+.row{display:flex;gap:8px}.row>*{flex:1}
+input{width:100%;font:inherit;font-size:16px;padding:11px 12px;margin:5px 0;border-radius:10px;border:1px solid #d4af5a66;background:#1e1830;color:#fff}
+.msg{min-height:20px;font-size:14px;margin:6px 0;color:#ffb3b3}
+.msg.ok{color:#a8f0a8}
+.trial{font-size:13px;opacity:.85;margin:4px 0 8px}
+.link{background:none;color:#8fe0ff;width:auto;padding:4px;margin:0;font-size:13px;text-decoration:underline}
+.apk{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:900;font-size:16px;border-radius:12px;padding:11px 14px;margin:5px 0;color:#08240f;text-decoration:none;background:linear-gradient(#a6f5a0,#3fae52)}
+.apk.again{background:none;color:#8fe0ff;font-size:13px;padding:4px;text-decoration:underline}
+#apkHow{font-size:13px;line-height:1.35;color:#c9f5c4;margin:4px 0}
+/* telefon melintang: dua lajur supaya butang install nampak tanpa skrol */
+@media (orientation:landscape) and (max-height:500px){
+  #home{padding:8px}.card{padding:10px 16px}
+  #home .card{width:min(680px,100%)}
+  #home h1{font-size:26px}#home .sub{margin:0 0 4px}
+  #home button,#home .apk{padding-top:9px;padding-bottom:9px;margin:3px 0}
+  #home .link{padding:3px}#home .msg{min-height:0;margin:2px 0}
+  #home form:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:0 8px}
+  #home .trial{margin:2px 0 4px}
+}
+[hidden]{display:none!important}
+#pill{position:fixed;top:50px;right:82px;z-index:20;display:none;gap:6px;align-items:center;pointer-events:none}
+body.playing #pill{display:flex}
+#pill>*{pointer-events:auto;background:rgba(10,8,18,.7);border:1px solid #d4af5a88;color:#f0d282;font-size:12px;font-weight:900;border-radius:20px;padding:4px 10px;width:auto;margin:0}
+#modal{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.75)}
+#gm{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:45;background:#120e1c}
+#toast{position:fixed;top:40px;left:50%;transform:translateX(-50%);z-index:40;background:#2d1a55;border:1px solid #d4af5a;border-radius:12px;padding:8px 14px;font-size:14px;max-width:90%;text-align:center}
+
+/* NELANG premium dark-fantasy presentation */
+#home{background:radial-gradient(ellipse at 50% 20%,rgba(107,70,130,.48),transparent 48%),radial-gradient(ellipse at bottom,#30203d 0%,#100d18 58%,#05070d 100%)!important}
+.card{border:1px solid rgba(232,193,112,.85)!important;background:linear-gradient(145deg,rgba(31,26,43,.96),rgba(9,12,21,.97))!important;box-shadow:0 22px 70px #000b,0 0 35px #b18b4a22!important;backdrop-filter:blur(12px)}
+h1{text-shadow:0 0 22px #d5a64c55,0 3px 5px #000!important;letter-spacing:2px!important}
+button.gold{background:linear-gradient(135deg,#fff0b6,#d8ad57 55%,#986b29)!important;box-shadow:inset 0 1px #fff8,0 5px 18px #c38b3333}
+button.blue{background:linear-gradient(135deg,#c4edff,#4b9fd0)!important}
+input{border-color:#c7a45b88!important;background:rgba(8,11,20,.8)!important}
+</style>
+</head>
+<body>
+<iframe id="game" title="Nelang Online" allow="fullscreen; autoplay; screen-wake-lock" allowfullscreen></iframe>
+
+<div id="home">
+  <div class="card">
+    <h1>Nelang Online</h1>
+    <p class="sub">Action RPG fantasi</p>
+
+    <!-- Belum log masuk -->
+    <div id="vGuest">
+      <button class="gold" id="bPlayGuest">▶ MAIN (Percubaan)</button>
+      <div class="trial" id="trialTxt"></div>
+      <div class="row">
+        <button class="blue" data-go="vReg">Daftar</button>
+        <button class="ghost" data-go="vLogin">Log Masuk</button>
+      </div>
+    </div>
+
+    <!-- Daftar -->
+    <form id="vReg" hidden>
+      <input id="rUser" placeholder="Nama pemain" maxlength="20" autocomplete="nickname" required>
+      <input id="rEmail" type="email" placeholder="Email" autocomplete="email" required>
+      <input id="rPass" type="password" placeholder="Password (min 6 huruf)" minlength="6" autocomplete="new-password" required>
+      <button class="gold" type="submit">Daftar &amp; Main</button>
+      <button class="link" type="button" data-go="vLogin">Dah ada akaun? Log masuk</button>
+      <button class="link" type="button" data-go="back">← Balik</button>
+    </form>
+
+    <!-- Log masuk -->
+    <form id="vLogin" hidden>
+      <input id="lEmail" type="email" placeholder="Email" autocomplete="email" required>
+      <input id="lPass" type="password" placeholder="Password" autocomplete="current-password" required>
+      <button class="gold" type="submit">Log Masuk</button>
+      <button class="link" type="button" id="bForgot">Lupa password?</button>
+      <button class="link" type="button" data-go="vReg">Belum ada akaun? Daftar</button>
+      <button class="link" type="button" data-go="back">← Balik</button>
+    </form>
+
+    <!-- Dah log masuk -->
+    <div id="vUser" hidden>
+      <p>Hai, <b id="uName"></b>!</p>
+      <button class="gold" id="bPlayUser">▶ MAIN</button>
+      <button class="blue" id="bOwner" hidden>👑 Panel Owner</button>
+      <button class="ghost" id="bLogout">Log Keluar</button>
+    </div>
+
+    <div class="msg" id="msg"></div>
+    <div id="inst">
+      <a class="apk" id="bApk" href="NelangOnline.apk" download="NelangOnline.apk" hidden>🤖 <span>Install Android (APK)</span></a>
+      <div id="apkHow" hidden>Lepas download: buka fail NelangOnline.apk, benarkan "Install unknown apps" kalau diminta, kemudian tekan Install.</div>
+      <button class="link" id="bInstall" hidden>📲 Pasang ke skrin utama</button>
+    </div>
+  </div>
+</div>
+
+<div id="pill"><button id="pOwner" hidden>👑 Owner</button><span id="pTrial"></span></div>
+<iframe id="gm" title="Panel Owner" hidden></iframe>
+
+<div id="modal" hidden>
+  <div class="card">
+    <h1 style="font-size:26px">Masa percubaan habis</h1>
+    <p>Kau dah main 5 jam percubaan. Daftar sekejap je (percuma) untuk sambung main. Progress kau tak hilang.</p>
+    <button class="gold" id="mReg">Daftar Sekarang</button>
+    <button class="ghost" id="mLogin">Dah ada akaun? Log Masuk</button>
+  </div>
+</div>
+<div id="toast" hidden></div>
+
+<script src="config.js"></script>
+<script type="module">
+const $=id=>document.getElementById(id);
+/* ---------- bahasa: ikut pilihan pemain dalam game (nelang-lang) ---------- */
+const DICT={'Action RPG fantasi':'Fantasy action RPG','▶ MAIN (Percubaan)':'▶ PLAY (Trial)','▶ MAIN':'▶ PLAY','Daftar':'Register','Log Masuk':'Log In','Log Keluar':'Log Out',
+'Daftar & Main':'Register & Play','Dah ada akaun? Log masuk':'Have an account? Log in','Dah ada akaun? Log Masuk':'Have an account? Log In','Belum ada akaun? Daftar':'No account yet? Register',
+'← Balik':'← Back','Lupa password?':'Forgot password?','Hai,':'Hi,','👑 Panel Owner':'👑 Owner Panel','Nama pemain':'Player name','Password (min 6 huruf)':'Password (min 6 characters)',
+'📲 Pasang ke skrin utama':'📲 Add to home screen','Install Android (APK)':'Install Android app (APK)','Pasang semula app Android (APK)':'Reinstall Android app (APK)',
+'Lepas download: buka fail NelangOnline.apk, benarkan "Install unknown apps" kalau diminta, kemudian tekan Install.':'After the download: open NelangOnline.apk, allow "Install unknown apps" if asked, then tap Install.',
+'Masa percubaan habis':'Trial time is over','Kau dah main 5 jam percubaan. Daftar sekejap je (percuma) untuk sambung main. Progress kau tak hilang.':'You have played the 5-hour trial. Register for free to keep playing. Your progress is safe.','Daftar Sekarang':'Register Now',
+'Main tanpa daftar: tinggal {t} lagi':'Play without registering: {t} left','Masa percubaan dah habis. Daftar untuk sambung.':'Trial time is over. Register to continue.',
+'Tinggal 10 minit masa percubaan. Daftar supaya boleh terus main!':'10 minutes of trial left. Register to keep playing!',
+'Email ni dah didaftar. Cuba log masuk.':'This email is already registered. Try logging in.','Email tak betul.':'Invalid email.','Password terlalu pendek (min 6 huruf).':'Password is too short (min 6 characters).',
+'Email atau password salah.':'Wrong email or password.','Akaun tak jumpa.':'Account not found.','Banyak sangat cubaan. Tunggu sekejap.':'Too many attempts. Please wait a moment.','Internet bermasalah. Cuba lagi.':'Network problem. Try again.',
+'Domain laman ni belum dibenarkan dalam Firebase.':'This domain is not authorized in Firebase yet.','Email/Password belum dihidupkan dalam Firebase.':'Email/Password is not enabled in Firebase yet.','Ralat: ':'Error: ',
+'Sistem akaun gagal dimuatkan. Semak internet.':'Account system failed to load. Check your internet.','Sistem daftar belum disetup lagi. Buat masa ni boleh main percubaan dulu.':'Registration is not set up yet. You can play the trial for now.',
+'Sedang daftar...':'Registering...','Berjaya daftar! Selamat datang.':'Registered! Welcome.','Sedang log masuk...':'Logging in...','Tulis email dulu kat atas.':'Enter your email above first.','Link tukar password dah dihantar ke email kau.':'A password reset link was sent to your email.'};
+let EN=false;
+const L=t=>{if(!EN)return t;t=String(t);return DICT[t]||t.replace('Hadiah dari Owner','Gift from Owner')};
+function applyLang(){
+  const g=localStorage.getItem('nelang-lang')||(/^(ms|id)/i.test(navigator.language||'')?'ms':'en');EN=g!=='ms';document.documentElement.lang=EN?'en':'ms';
+  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
+  while(n=w.nextNode()){if(/^(SCRIPT|STYLE)$/.test(n.parentNode.tagName))continue;if(n.__ms==null){if(!DICT[n.nodeValue.trim()])continue;n.__ms=n.nodeValue}const k=n.__ms.trim();n.nodeValue=n.__ms.replace(k,L(k))}
+  document.querySelectorAll('input[placeholder]').forEach(i=>{i.dataset.ms??=i.placeholder;i.placeholder=L(i.dataset.ms)});
+}
+applyLang();
+addEventListener('storage',e=>{if(e.key==='nelang-lang'){applyLang();updTrial();updApk()}});
+const TRIAL_MS=5*60*60*1000, KEY='nelang-trial-ms';
+let user=null, auth=null, fb=null, playing=false, warned=false;
+let authReadyRes;const authReady=new Promise(r=>authReadyRes=r);setTimeout(()=>authReadyRes(),4000);
+
+/* ---------- masa percubaan (dikira masa betul-betul main) ---------- */
+const used=()=>+(localStorage.getItem(KEY)||0)||0;
+const left=()=>Math.max(0,TRIAL_MS-used());
+function fmt(ms){const m=Math.ceil(ms/60000),h=Math.floor(m/60);return h?`${h}${EN?'h':'j'} ${m%60}m`:`${m}m`}
+function updTrial(){
+  $('trialTxt').textContent=left()>0?L('Main tanpa daftar: tinggal {t} lagi').replace('{t}',fmt(left())):L('Masa percubaan dah habis. Daftar untuk sambung.');
+  $('pTrial').textContent=(!user&&playing)?'⏳ '+fmt(left()):'';$('pTrial').hidden=!$('pTrial').textContent;
+}
+let last=performance.now();
+setInterval(()=>{
+  const now=performance.now(),dt=Math.min(5000,now-last);last=now;
+  if(!playing||user||document.visibilityState!=='visible')return;
+  localStorage.setItem(KEY,String(used()+dt));
+  if(!warned&&left()<10*60000&&left()>0){warned=true;toast('Tinggal 10 minit masa percubaan. Daftar supaya boleh terus main!')}
+  if(left()<=0)trialOver();
+  updTrial();
+},1000);
+
+function trialOver(){
+  try{$('game').contentWindow.__nelangSave?.()}catch(e){}
+  stopGame();$('toast').hidden=true;$('modal').hidden=false;
+}
+
+/* ---------- skrin penuh + melintang ---------- */
+async function goFull(){
+  try{
+    const el=document.documentElement;
+    if(!document.fullscreenElement&&el.requestFullscreen)await el.requestFullscreen({navigationUI:'hide'});
+  }catch(e){}
+  try{await screen.orientation?.lock?.('landscape')}catch(e){}
+}
+const standalone=()=>matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches;
+
+/* ---------- main game ---------- */
+function startGame(){
+  if(!user&&left()<=0){$('modal').hidden=false;return}
+  goFull();
+  const f=$('game');if(!f.src.endsWith('game.html'))f.src='game.html';
+  playing=true;document.body.classList.add('playing');last=performance.now();updTrial();
+}
+function stopGame(){
+  playing=false;document.body.classList.remove('playing');$('game').src='about:blank';
+  updTrial();
+}
+$('bPlayGuest').onclick=startGame;
+$('bPlayUser').onclick=startGame;
+
+/* ---------- paparan ---------- */
+function show(v){for(const id of['vGuest','vReg','vLogin','vUser'])$(id).hidden=id!==v;msg('')}
+function msg(t,ok){$('msg').textContent=L(t);$('msg').className='msg'+(ok?' ok':'')}
+function toast(t){$('toast').textContent=L(t);$('toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').hidden=true,6000)}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go==='back'?(user?'vUser':'vGuest'):b.dataset.go));
+$('mReg').onclick=()=>{$('modal').hidden=true;show('vReg')};
+$('mLogin').onclick=()=>{$('modal').hidden=true;show('vLogin')};
+
+/* ---------- Firebase Auth (email + password) ---------- */
+const ERR={'auth/email-already-in-use':'Email ni dah didaftar. Cuba log masuk.','auth/invalid-email':'Email tak betul.',
+ 'auth/weak-password':'Password terlalu pendek (min 6 huruf).','auth/invalid-credential':'Email atau password salah.',
+ 'auth/wrong-password':'Email atau password salah.','auth/user-not-found':'Akaun tak jumpa.','auth/too-many-requests':'Banyak sangat cubaan. Tunggu sekejap.',
+ 'auth/network-request-failed':'Internet bermasalah. Cuba lagi.','auth/unauthorized-domain':'Domain laman ni belum dibenarkan dalam Firebase.',
+ 'auth/operation-not-allowed':'Email/Password belum dihidupkan dalam Firebase.'};
+const errTxt=e=>ERR[e?.code]||(L('Ralat: ')+(e?.code||e?.message||e));
+const V='13.5.1';
+async function initAuth(){
+  if(!window.NELANG_FIREBASE){authReadyRes();return}
+  try{
+    const [{initializeApp},A]=await Promise.all([
+      import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),
+      import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`)]);
+    fb=A;const app=initializeApp(window.NELANG_FIREBASE);auth=A.getAuth(app);
+    A.onAuthStateChanged(auth,u=>{
+      user=u;if(u){$('uName').textContent=u.displayName||u.email;$('modal').hidden=true;if(!playing)show('vUser')}
+      else if(!playing&&$('vReg').hidden&&$('vLogin').hidden)show('vGuest');
+      updTrial();authReadyRes();gmStart(app,u);
+    });
+  }catch(e){msg('Sistem akaun gagal dimuatkan. Semak internet.');authReadyRes()}
+}
+/* ---------- hadiah owner + panel owner (gm-client.js, owner.html) ---------- */
+let gmc=null,gmTok=0;
+async function gmStart(app,u){
+  const t=++gmTok;gmc?.stop();gmc=null;$('bOwner').hidden=$('pOwner').hidden=true;__gmClose();if(!u)return;
+  try{const m=await import('./gm-client.js');const c=await m.start({app,user:u,game:()=>playing?$('game').contentWindow:null,toast,onOwner:()=>{if(t===gmTok)$('bOwner').hidden=$('pOwner').hidden=false}});
+    if(t!==gmTok)c.stop();else gmc=c}catch(e){console.warn('gm',e)}
+}
+window.__gmClose=()=>{$('gm').hidden=true;$('gm').removeAttribute('src')};
+window.__gmGame=()=>playing?$('game').contentWindow.__nelangGM:null;
+$('bOwner').onclick=$('pOwner').onclick=()=>{gmc?.sync(true);$('gm').src='owner.html';$('gm').hidden=false};
+function needAuth(){if(!auth){msg('Sistem daftar belum disetup lagi. Buat masa ni boleh main percubaan dulu.');return false}return true}
+$('vReg').onsubmit=async e=>{e.preventDefault();if(!needAuth())return;msg('Sedang daftar...',1);
+  try{const c=await fb.createUserWithEmailAndPassword(auth,$('rEmail').value.trim(),$('rPass').value);
+    await fb.updateProfile(c.user,{displayName:$('rUser').value.trim()});$('uName').textContent=$('rUser').value.trim();
+    show('vUser');msg('Berjaya daftar! Selamat datang.',1);
+  }catch(err){msg(errTxt(err))}};
+$('vLogin').onsubmit=async e=>{e.preventDefault();if(!needAuth())return;msg('Sedang log masuk...',1);
+  try{await fb.signInWithEmailAndPassword(auth,$('lEmail').value.trim(),$('lPass').value);show('vUser')}catch(err){msg(errTxt(err))}};
+$('bForgot').onclick=async()=>{if(!needAuth())return;const em=$('lEmail').value.trim();if(!em){msg('Tulis email dulu kat atas.');return}
+  try{await fb.sendPasswordResetEmail(auth,em);msg('Link tukar password dah dihantar ke email kau.',1)}catch(err){msg(errTxt(err))}};
+$('bLogout').onclick=async()=>{try{await fb.signOut(auth)}catch(e){}show('vGuest')};
+
+/* ---------- PWA: pasang ke skrin utama ---------- */
+let deferred=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;updApk()});
+$('bInstall').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;updApk()};
+addEventListener('appinstalled',()=>{deferred=null;updApk()});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* ---------- app Android ----------
+   Dalam app: tiada tawaran install. Dalam browser: butang APK SENTIASA ada (app dan Chrome kongsi localStorage,
+   jadi 'nelang-app' kekal walaupun app dah dibuang; ia tak lagi dipakai untuk sorok butang). */
+const APP='com.nelangonline.game';
+const inApp=new URLSearchParams(location.search).has('app')||document.referrer.startsWith('android-app://'+APP)||sessionStorage.getItem('nelang-inapp')==='1';
+if(inApp){sessionStorage.setItem('nelang-inapp','1')}
+const android=/Android/i.test(navigator.userAgent);
+let appThere=false; // hanya bila Chrome sendiri sahkan app masih terpasang
+function updApk(){
+  const hide=inApp||standalone();
+  $('bApk').hidden=hide;$('bApk').classList.toggle('again',appThere||!android);
+  $('bApk').querySelector('span').textContent=L(appThere?'Pasang semula app Android (APK)':'Install Android (APK)');
+  $('bInstall').hidden=hide||!deferred;
+}
+$('bApk').addEventListener('click',()=>{$('apkHow').hidden=false});
+updApk();
+if(inApp)authReady.then(()=>{if(!playing)startGame()});
+navigator.getInstalledRelatedApps?.().then(a=>{appThere=a.some(x=>x.id===APP);updApk()}).catch(()=>{});
+show('vGuest');updTrial();initAuth();
+</script>
+</body>
+</html>
