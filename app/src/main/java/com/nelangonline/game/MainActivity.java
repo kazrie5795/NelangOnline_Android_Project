@@ -1,3 +1,4 @@
+
 package com.nelangonline.game;
 
 import android.app.Activity;
@@ -9,7 +10,6 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebResourceRequest;
-import android.webkit.WebResourceError;
 import android.webkit.WebResourceResponse;
 import android.graphics.Color;
 
@@ -36,10 +36,9 @@ public class MainActivity extends Activity {
         getWindow().setStatusBarColor(Color.BLACK);
         getWindow().setNavigationBarColor(Color.BLACK);
 
-        // Serve APK assets through a secure HTTPS-style origin. This allows
-        // WebView modules and relative GLB model requests to share one origin.
         assetLoader = new WebViewAssetLoader.Builder()
-            .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+            .addPathHandler("/assets/",
+                new WebViewAssetLoader.AssetsPathHandler(this))
             .build();
 
         web = new WebView(this);
@@ -54,7 +53,6 @@ public class MainActivity extends Activity {
         s.setJavaScriptCanOpenWindowsAutomatically(true);
         s.setSupportMultipleWindows(false);
 
-        // Do not expose broad file:// access; local game files are served by AssetLoader.
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
@@ -63,8 +61,8 @@ public class MainActivity extends Activity {
         web.setWebChromeClient(new WebChromeClient() {
             @Override
             public boolean onConsoleMessage(ConsoleMessage message) {
-                Log.d(TAG, message.message() + " -- " + message.sourceId()
-                    + ":" + message.lineNumber());
+                Log.d(TAG, message.message() + " -- " +
+                    message.sourceId() + ":" + message.lineNumber());
                 return true;
             }
         });
@@ -75,16 +73,6 @@ public class MainActivity extends Activity {
                 WebView view, WebResourceRequest request
             ) {
                 return assetLoader.shouldInterceptRequest(request.getUrl());
-            }
-
-            @Override
-            public void onReceivedError(
-                WebView view, WebResourceRequest request, WebResourceError error
-            ) {
-                super.onReceivedError(view, request, error);
-                if (request.isForMainFrame()) {
-                    Log.e(TAG, "Main page load error: " + error.getDescription());
-                }
             }
         });
 
